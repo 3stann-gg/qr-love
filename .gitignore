@@ -1,0 +1,5 @@
+node_modules/
+qr/output/
+test-screenshots/
+.DS_Store
+Thumbs.db

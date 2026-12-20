@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>For Cessy ♡</title>
+  <meta name="description" content="A little letter, made with love, for Cessy.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fbe3e8">
+  <meta name="color-scheme" content="light only">
+  <meta name="format-detection" content="telephone=no">
+  <!-- Marker the QR generator checks for, to make sure a URL points at this letter. -->
+  <meta name="cessy-letter" content="v1">
+
+  <meta property="og:title" content="For Cessy ♡">
+  <meta property="og:description" content="I made something special for you...">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <link rel="preload" href="assets/fonts/dancing-script-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.className = 'js';</script>
+  <script src="assets/illustrations.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Soft, slowly drifting pastel background -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="blob blob-c"></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- Hearts, sparkles and petals (behind the content) -->
+  <canvas id="sky-back" class="sky" aria-hidden="true"></canvas>
+
+  <!-- Music toggle -->
+  <button class="music-toggle" id="music-toggle" type="button" aria-pressed="false" aria-label="Play soft music">
+    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <path class="note" d="M12.5 22.5V9.2c0-.7.5-1.3 1.2-1.4l8.6-1.6c.9-.2 1.7.5 1.7 1.4v12.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse class="note" cx="9.6" cy="22.8" rx="3.4" ry="2.8" fill="currentColor"/>
+      <ellipse class="note" cx="21.1" cy="20.4" rx="3.4" ry="2.8" fill="currentColor"/>
+      <path class="note" d="M12.5 12.6l11.5-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path class="mute-line" d="M6 6l20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <main class="stage">
+
+    <!-- ============ SCENE 1 — THE INTRODUCTION ============ -->
+    <section class="scene scene-intro" id="scene-intro" aria-label="Hello">
+      <div class="scene-inner intro-inner">
+        <div class="intro-bear" id="intro-bear">
+          <div class="bear-bounce" data-art="bear-heart"></div>
+          <div class="bear-shadow"></div>
+        </div>
+        <h1 class="intro-title" id="intro-title">Hi, pretty girl! <span class="heart-glyph">♡</span></h1>
+        <p class="intro-sub" id="intro-sub">I made something special for you...</p>
+        <button class="pill-btn" id="open-surprise" type="button">
+          <span class="pill-label">Open my surprise 💌</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 2 — THE LOVE ENVELOPE ============ -->
+    <section class="scene scene-envelope" id="scene-envelope" aria-label="A letter for you">
+      <div class="scene-inner envelope-inner">
+        <p class="envelope-caption" id="envelope-caption">A little letter for my favorite person.</p>
+
+        <button class="envelope" id="envelope" type="button" aria-label="Open the letter">
+          <span class="env-float" id="env-float">
+            <span class="env-back"></span>
+
+            <span class="env-letter" id="env-letter">
+              <span class="mini-line mini-greet"></span>
+              <span class="mini-line"></span>
+              <span class="mini-line"></span>
+              <span class="mini-line short"></span>
+            </span>
+
+            <span class="env-front">
+              <svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="env-side" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#f7b4c3"/>
+                    <stop offset="1" stop-color="#f9c4cf"/>
+                  </linearGradient>
+                  <linearGradient id="env-side-r" x1="1" y1="0" x2="0" y2="0">
+                    <stop offset="0" stop-color="#f7b4c3"/>
+                    <stop offset="1" stop-color="#f9c4cf"/>
+                  </linearGradient>
+                  <linearGradient id="env-bottom" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#fcd3dc"/>
+                    <stop offset="1" stop-color="#f9c0cc"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 0 L148 108 Q150 110 148 112 L0 200 Z" fill="url(#env-side)"/>
+                <path d="M300 0 L152 108 Q150 110 152 112 L300 200 Z" fill="url(#env-side-r)"/>
+                <path d="M0 200 L142 98 Q150 92 158 98 L300 200 Z" fill="url(#env-bottom)"/>
+                <path d="M2 198 L142 98 Q150 92 158 98 L298 198" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/>
+                <path d="M10 190 L143 102 Q150 97 157 102 L290 190" fill="none" stroke="#e98fa7" stroke-opacity=".5" stroke-width="1" stroke-dasharray="3 4"/>
+              </svg>
+              <span class="env-to">For Cessy</span>
+            </span>
+
+            <span class="env-flap" id="env-flap">
+              <span class="flap-face flap-out">
+                <svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="flap-grad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#f8bccb"/>
+                      <stop offset="1" stop-color="#f6aabd"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 0 H300 L164 108 Q150 119 136 108 Z" fill="url(#flap-grad)"/>
+                  <path d="M3 2 L137 106 Q150 116 163 106 L297 2" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>
+                  <path d="M16 6 L139 100 Q150 108 161 100 L284 6" fill="none" stroke="#e98fa7" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 4"/>
+                </svg>
+              </span>
+              <span class="flap-face flap-in">
+                <svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <defs>
+                    <pattern id="liner" width="26" height="22" patternUnits="userSpaceOnUse">
+                      <rect width="26" height="22" fill="#fff6f1"/>
+                      <path d="M13 15.5c-3-2.2-4.6-3.9-4.1-5.6.5-1.4 2.6-1.6 4.1.1 1.5-1.7 3.6-1.5 4.1-.1.5 1.7-1.1 3.4-4.1 5.6z" fill="#f7b6c8" opacity=".55"/>
+                      <circle cx="0" cy="3" r="1.1" fill="#f6cf8a" opacity=".6"/>
+                    </pattern>
+                  </defs>
+                  <path d="M0 120 H300 L164 12 Q150 1 136 12 Z" fill="url(#liner)"/>
+                  <path d="M0 120 H300 L164 12 Q150 1 136 12 Z" fill="none" stroke="#f3a7ba" stroke-width="2"/>
+                </svg>
+              </span>
+            </span>
+
+            <span class="env-seal" id="env-seal">
+              <svg viewBox="-30 -30 60 60" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="wax" cx="40%" cy="35%" r="75%">
+                    <stop offset="0" stop-color="#ec7f9c"/>
+                    <stop offset=".6" stop-color="#d4506f"/>
+                    <stop offset="1" stop-color="#b13a58"/>
+                  </radialGradient>
+                </defs>
+                <path d="M0-25c6 0 9 4 14 4 5 1 9 5 9 10 1 5 3 7 2 12-1 5-5 7-6 11-2 5-6 9-12 9-4 0-5 2-8 2s-5-2-9-3c-6-1-10-4-11-9-1-5-5-7-5-12 0-5 4-8 5-13 1-6 6-9 11-10 4 0 6-1 10-1z" fill="url(#wax)"/>
+                <path d="M0 11c-8-5.5-12.5-10-11-14.5 1.4-3.8 7-4.3 11 .4 4-4.7 9.6-4.2 11-.4 1.5 4.5-3 9-11 14.5z" fill="none" stroke="#f9b8c9" stroke-width="2" stroke-linejoin="round" opacity=".9"/>
+                <path d="M0 8.5c-6-4.3-9-7.5-8.1-10.7 1-2.7 5.2-3 8.1.4 2.9-3.4 7.1-3.1 8.1-.4.9 3.2-2.1 6.4-8.1 10.7z" fill="#c8466a"/>
+                <ellipse cx="-10" cy="-14" rx="5" ry="2.6" fill="#fff" opacity=".35" transform="rotate(-35 -10 -14)"/>
+              </svg>
+            </span>
+          </span>
+          <span class="env-shadow" id="env-shadow"></span>
+        </button>
+
+        <p class="envelope-hint" id="envelope-hint">Tap to open <span class="heart-glyph">♡</span></p>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 3 — THE LOVE LETTER ============ -->
+    <section class="scene scene-letter" id="scene-letter" aria-label="My letter to you">
+      <div class="letter-wrap">
+        <p class="skip-hint" id="skip-hint" aria-hidden="true">tap the letter to read it all</p>
+
+        <article class="card" id="card">
+          <div class="washi" aria-hidden="true"></div>
+          <div class="card-flowers flowers-tr" data-art="flowers" aria-hidden="true"></div>
+          <div class="card-flowers flowers-bl" data-art="flowers" aria-hidden="true"></div>
+          <span class="doodle d1" data-art="doodle" aria-hidden="true"></span>
+          <span class="doodle d2" data-art="doodle" aria-hidden="true"></span>
+          <span class="doodle d3" data-art="doodle" aria-hidden="true"></span>
+          <span class="doodle d4" data-art="doodle" aria-hidden="true"></span>
+
+          <div class="card-content">
+            <h2 class="greeting" id="greeting">Dear: cessy</h2>
+            <p class="letter-body" id="letter-body">I will always be your biggest supporter and will be there for you anytime. You can lean on me every time you feel tired. I will always be your safe space when you feel like the world is against and weighs you down, I will always stay even if you feel like everyone is leaving you. whatever happens just remember that im always here and i will always be here, cause no matter how cruel the world is, you'll always have me, we'll always find a way to conquer the challenges that life throws.</p>
+          </div>
+
+          <div class="card-bears" data-art="hug-small" aria-hidden="true"></div>
+        </article>
+
+        <div class="after-letter">
+          <button class="pill-btn pill-soft" id="one-more" type="button">
+            <span class="pill-label">One more thing... <span class="heart-glyph">♡</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 4 — THE FINAL SURPRISE ============ -->
+    <section class="scene scene-finale" id="scene-finale" aria-label="One more thing">
+      <div class="scene-inner finale-inner">
+        <div class="finale-heart" id="finale-heart" data-art="big-heart" aria-hidden="true"></div>
+
+        <div class="bears-stage" id="bears-stage" aria-hidden="true">
+          <div class="runner runner-him" id="runner-him"><div class="hop" data-art="bear-him"></div></div>
+          <div class="runner runner-her" id="runner-her"><div class="hop" data-art="bear-her"></div></div>
+          <div class="hugging" id="hugging" data-art="hug-big"></div>
+        </div>
+
+        <p class="finale-line" id="finale-line">No matter what happens,<br>you'll always have me.</p>
+        <p class="finale-love" id="finale-love">I love you, Cessy. <span class="heart-glyph">♡</span></p>
+
+        <button class="ghost-btn" id="read-again" type="button">Read again 💌</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hearts and petals that float in front of everything (bursts, confetti) -->
+  <canvas id="sky-front" class="sky sky-front" aria-hidden="true"></canvas>
+</body>
+</html>

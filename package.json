@@ -1,0 +1,17 @@
+{
+  "name": "qr-love",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A little interactive love letter for Cessy, plus a QR code generator for it.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "qr": "node qr/generate-qr.mjs",
+    "test": "node scripts/test-site.mjs"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "playwright-core": "^1.66.1",
+    "pngjs": "^7.0.0",
+    "qrcode-generator": "^2.0.4"
+  }
+}

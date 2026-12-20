@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR studio · Cessy's letter</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: 'Dancing Script'; src: url('../assets/fonts/dancing-script-latin.woff2') format('woff2'); font-weight: 400 700; }
+    @font-face { font-family: 'Lora'; src: url('../assets/fonts/lora-latin.woff2') format('woff2'); font-weight: 400 600; }
+    @font-face { font-family: 'Caveat'; src: url('../assets/fonts/caveat-latin.woff2') format('woff2'); font-weight: 400 700; }
+    :root { --rose: #c9466c; --deep: #5e1a2e; --ink: #573b42; --soft: #8d6a72; --line: #f3cfd8; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      font: 16px/1.55 'Lora', Georgia, serif;
+      background: linear-gradient(165deg, #fff8f3, #fde6ea 50%, #ffe9dc);
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 36px 20px 60px; }
+    h1 { font: 700 2.6rem/1.1 'Dancing Script', cursive; color: var(--rose); margin: 0 0 6px; }
+    .lead { margin: 0 0 26px; color: var(--soft); }
+    .panel {
+      background: rgba(255, 252, 249, .86); border: 1px solid var(--line); border-radius: 20px;
+      padding: 22px; box-shadow: 0 20px 40px -28px rgba(170, 70, 100, .45);
+    }
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type=url] {
+      flex: 1 1 320px; min-width: 0; font: inherit; padding: 13px 16px; border-radius: 14px;
+      border: 1.5px solid #ecc0cc; background: #fff; color: var(--ink);
+    }
+    input[type=url]:focus { outline: 3px solid rgba(201, 70, 108, .25); border-color: var(--rose); }
+    button, .btn {
+      font: 600 .98rem 'Lora', serif; border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer;
+      color: #fff; background: linear-gradient(135deg, #f897b4, #e4628b); box-shadow: 0 10px 20px -12px rgba(214, 80, 120, .7);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button.secondary { background: #fff; color: var(--deep); border: 1.5px solid #ecc0cc; box-shadow: none; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .hint { font-size: .9rem; color: var(--soft); margin: 10px 0 0; }
+    .msg { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; font-size: .95rem; display: none; }
+    .msg.show { display: block; }
+    .msg.err { background: #fde8ec; color: #8b2140; border: 1px solid #f5bccb; }
+    .msg.warn { background: #fff6e6; color: #7a5413; border: 1px solid #f3dcaa; }
+    .results { display: none; margin-top: 22px; gap: 22px; grid-template-columns: 1fr 1fr; }
+    .results.show { display: grid; }
+    @media (max-width: 760px) { .results.show { grid-template-columns: 1fr; } }
+    .preview { display: flex; flex-direction: column; gap: 14px; }
+    .preview h2 { font: 700 1.6rem 'Dancing Script', cursive; color: var(--rose); margin: 0; }
+    .frame { background: #fff; border-radius: 16px; border: 1px solid var(--line); padding: 14px; display: grid; place-items: center; }
+    .frame canvas, .frame img { width: 100%; max-width: 380px; height: auto; display: block; }
+    .frame img.card { max-width: 300px; border-radius: 10px; box-shadow: 0 10px 30px -14px rgba(170, 70, 100, .5); }
+    .checks { list-style: none; padding: 0; margin: 0; font-size: .93rem; }
+    .checks li { padding: 4px 0 4px 26px; position: relative; }
+    .checks li::before { position: absolute; left: 0; top: 4px; font-weight: 700; }
+    .checks li.ok::before { content: '✓'; color: #2f8f5b; }
+    .checks li.bad::before { content: '✗'; color: #c0304f; }
+    .checks li.info::before { content: '·'; color: var(--soft); }
+    .checks code { word-break: break-all; font-size: .88em; background: #fff1f4; padding: 1px 5px; border-radius: 6px; }
+    .downloads { display: flex; flex-wrap: wrap; gap: 8px; }
+    footer { margin-top: 30px; font-size: .85rem; color: var(--soft); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>QR code studio</h1>
+    <p class="lead">For you, not for Cessy — this page is not linked from the letter. Paste the address where the letter is deployed, and download the QR code and printable card.</p>
+
+    <section class="panel">
+      <form id="form" novalidate>
+        <label for="url">Deployed website address</label>
+        <div class="row">
+          <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://… (your GitHub Pages / Netlify / Vercel address)">
+          <button type="submit" id="go">Make my QR code ♡</button>
+        </div>
+        <p class="hint">It must be the real public address (starting with https://). Local addresses like localhost are refused, because they would not open on her phone.</p>
+        <div class="msg err" id="error"></div>
+        <div class="msg warn" id="warning"></div>
+      </form>
+    </section>
+
+    <section class="results" id="results">
+      <div class="panel preview">
+        <h2>QR code</h2>
+        <div class="frame"><canvas id="qr-canvas" aria-label="QR code preview"></canvas></div>
+        <ul class="checks" id="checks"></ul>
+        <div class="downloads">
+          <button type="button" id="dl-png">Download PNG</button>
+          <button type="button" class="secondary" id="dl-svg">Download SVG</button>
+        </div>
+      </div>
+      <div class="panel preview">
+        <h2>Printable card</h2>
+        <div class="frame"><img class="card" id="card-img" alt="Printable QR card preview"></div>
+        <ul class="checks" id="card-checks"></ul>
+        <div class="downloads">
+          <button type="button" id="dl-card-png">Download card PNG</button>
+          <button type="button" class="secondary" id="dl-card-svg">Card SVG</button>
+          <button type="button" class="secondary" id="print-card">Print card</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>QR codes made with qrcode-generator (MIT) and double-checked with jsQR (Apache-2.0). Card size: 4 × 6 inches.</footer>
+  </main>
+
+  <script src="../assets/illustrations.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="vendor/jsQR.js"></script>
+  <script src="qr-art.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    var input = $('url'), results = $('results');
+    var current = null;
+
+    // Pre-fill: ?url=… or, if this page is itself on the deployed site, the site's root.
+    var params = new URLSearchParams(location.search);
+    var guess = params.get('url');
+    if (!guess && /^https?:$/.test(location.protocol) && QRArt.validateUrl(location.origin).ok) {
+      guess = location.origin + location.pathname.replace(/qr\/(index\.html)?$/, '');
+    }
+    if (!guess) { try { guess = localStorage.getItem('cessy-qr-url'); } catch (e) {} }
+    if (guess) input.value = guess;
+
+    function show(el, text) { el.textContent = text || ''; el.classList.toggle('show', !!text); }
+    function li(list, cls, html) { var n = document.createElement('li'); n.className = cls; n.innerHTML = html; list.appendChild(n); }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+    function decodeCanvas(canvas) {
+      var ctx = canvas.getContext('2d');
+      var d = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var r = jsQR(d.data, d.width, d.height);
+      return r ? r.data : null;
+    }
+
+    async function fontDataUrl(file) {
+      try {
+        var res = await fetch('../assets/fonts/' + file);
+        if (!res.ok) return null;
+        var buf = new Uint8Array(await res.arrayBuffer()), bin = '';
+        for (var i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+        return 'data:font/woff2;base64,' + btoa(bin);
+      } catch (e) { return null; }
+    }
+
+    async function liveCheck(url) {
+      try {
+        var res = await fetch(url, { mode: 'cors', cache: 'no-store' });
+        if (!res.ok) return { state: 'bad', text: 'The address answered with HTTP ' + res.status + '. Is the site deployed yet?' };
+        var html = await res.text();
+        if (/name=["']cessy-letter["']/.test(html)) return { state: 'ok', text: 'The address is live and shows the letter' };
+        return { state: 'bad', text: 'The address opens, but it does not look like the letter page. Double-check it.' };
+      } catch (e) {
+        return { state: 'info', text: 'Could not check the address from this page (your host may block it — that is normal). <a href="' + esc(url) + '" target="_blank" rel="noopener">Open it</a> to make sure the letter appears.' };
+      }
+    }
+
+    function svgToImage(svg) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.onload = function () { resolve(img); };
+        img.onerror = reject;
+        img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      });
+    }
+
+    function download(blob, name) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+
+    $('form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      show($('error')); show($('warning'));
+      var v = QRArt.validateUrl(input.value);
+      if (!v.ok) { show($('error'), v.error); results.classList.remove('show'); return; }
+      if (v.warning) show($('warning'), v.warning);
+      var url = v.url;
+      try { localStorage.setItem('cessy-qr-url', url); } catch (err) {}
+      $('go').disabled = true;
+      $('go').textContent = 'Making it…';
+
+      try {
+        var built = QRArt.build(qrcode, jsQR, url);
+        if (!built.model) throw new Error('Could not make a code that reads reliably. Try a shorter address.');
+        var m = built.model;
+
+        // Full-resolution PNG, drawn from the shared renderer.
+        var raster = QRArt.rasterize(m, { size: 2048 });
+        var canvas = $('qr-canvas');
+        canvas.width = raster.width; canvas.height = raster.height;
+        canvas.getContext('2d').putImageData(new ImageData(raster.data, raster.width, raster.height), 0, 0);
+        var check = QRArt.verify(jsQR, raster, url);
+        var svg = QRArt.toSVG(m, { px: 1024 });
+
+        // The SVG itself, rendered by this browser, must scan too.
+        var svgImg = await svgToImage(svg);
+        var sc = document.createElement('canvas'); sc.width = sc.height = 900;
+        var sctx = sc.getContext('2d'); sctx.fillStyle = '#fff'; sctx.fillRect(0, 0, 900, 900); sctx.drawImage(svgImg, 0, 0, 900, 900);
+        var svgText = decodeCanvas(sc);
+
+        var checks = $('checks'); checks.innerHTML = '';
+        li(checks, 'info', 'Encodes <code>' + esc(url) + '</code>');
+        li(checks, 'info', 'Version ' + m.version + ' · ' + m.n + '×' + m.n + ' modules · error correction H · 4-module quiet zone');
+        li(checks, check.ok ? 'ok' : 'bad', 'PNG decodes to the exact address at ' + check.results.map(function (r) { return r.size + 'px'; }).join(', '));
+        li(checks, svgText === url ? 'ok' : 'bad', 'SVG decodes to the exact address');
+        var liveLi = document.createElement('li'); liveLi.className = 'info'; liveLi.textContent = 'Checking the address is live…'; checks.appendChild(liveLi);
+        liveCheck(url).then(function (r) { liveLi.className = r.state; liveLi.innerHTML = r.text; });
+
+        // Card with embedded fonts.
+        var fonts = { script: await fontDataUrl('dancing-script-latin.woff2'), hand: await fontDataUrl('caveat-latin.woff2') };
+        var cardSvg = QRArt.cardSVG(m, fonts);
+        var cardImg = await svgToImage(cardSvg);
+        var cc = document.createElement('canvas'); cc.width = 1200; cc.height = 1800;
+        cc.getContext('2d').drawImage(cardImg, 0, 0, 1200, 1800);
+        var cardText = decodeCanvas(cc);
+        $('card-img').src = cc.toDataURL('image/png');
+        var cardChecks = $('card-checks'); cardChecks.innerHTML = '';
+        li(cardChecks, cardText === url ? 'ok' : 'bad', 'The QR on the card decodes to the exact address');
+        li(cardChecks, 'info', '4 × 6 in · 1200 × 1800 px (300 dpi)');
+        if (!fonts.script) li(cardChecks, 'info', 'Open this page through a local server (npm start) or the deployed site for the handwritten card fonts.');
+
+        var allOk = check.ok && svgText === url && cardText === url;
+        ['dl-png', 'dl-svg', 'dl-card-png', 'dl-card-svg', 'print-card'].forEach(function (id) { $(id).disabled = !allOk; });
+        if (!allOk) show($('error'), 'A check failed, so downloads are disabled. Try again, or try a shorter address.');
+
+        current = { url: url, canvas: canvas, svg: svg, cardCanvas: cc, cardSvg: cardSvg };
+        results.classList.add('show');
+        results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        show($('error'), err.message || String(err));
+      } finally {
+        $('go').disabled = false;
+        $('go').textContent = 'Make my QR code ♡';
+      }
+    });
+
+    $('dl-png').addEventListener('click', function () { current.canvas.toBlob(function (b) { download(b, 'cessy-qr.png'); }, 'image/png'); });
+    $('dl-svg').addEventListener('click', function () { download(new Blob([current.svg], { type: 'image/svg+xml' }), 'cessy-qr.svg'); });
+    $('dl-card-png').addEventListener('click', function () { current.cardCanvas.toBlob(function (b) { download(b, 'cessy-qr-card.png'); }, 'image/png'); });
+    $('dl-card-svg').addEventListener('click', function () { download(new Blob([current.cardSvg], { type: 'image/svg+xml' }), 'cessy-qr-card.svg'); });
+    $('print-card').addEventListener('click', function () {
+      var w = window.open('', '_blank');
+      if (!w) { show($('warning'), 'Your browser blocked the print window. Allow pop-ups, or download the card PNG and print that.'); return; }
+      var png = current.cardCanvas.toDataURL('image/png');
+      w.document.write('<!DOCTYPE html><html><head><title>Card for Cessy</title><style>@page{size:4in 6in;margin:0}html,body{margin:0;background:#fff}img{display:block;width:4in;height:6in}@media screen{body{display:grid;place-items:center;min-height:100vh;background:#f6eef0}img{box-shadow:0 10px 30px rgba(0,0,0,.15)}}</style></head><body><img src="' + png + '" alt="Card"><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
+      w.document.close();
+    });
+  })();
+  </script>
+</body>
+</html>

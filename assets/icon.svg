@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#9333ea"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">QL</text>
+  <defs>
+    <radialGradient id="g" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#ffc4d6"/>
+      <stop offset=".45" stop-color="#f58bab"/>
+      <stop offset="1" stop-color="#d9557c"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#fff4f2"/>
+  <path d="M32 21.5c-1.4-7-13-9.1-17.6-1.8-4.2 6.7 2.3 14.2 9.9 20.2 3 2.4 5.6 4.3 7.7 6.4 2.1-2.1 4.7-4 7.7-6.4 7.6-6 14.1-13.5 9.9-20.2C45 12.4 33.4 14.5 32 21.5z" fill="url(#g)" stroke="#b83c62" stroke-width="1.6" stroke-linejoin="round"/>
+  <ellipse cx="22" cy="22.5" rx="3.6" ry="2.2" fill="#fff" opacity=".75" transform="rotate(-32 22 22.5)"/>
 </svg>
