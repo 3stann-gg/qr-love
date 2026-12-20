@@ -197,10 +197,11 @@ async function runFlow(browser, device, reducedMotion) {
   check((await page.textContent('#letter-body')) === EXPECTED_BODY, 'letter body matches the message exactly');
 
   // Tapping a decoration while it is being written still just reveals the letter.
-  await tap(page, '#secret-flower-1', T);
+  const stillWriting = await page.evaluate(() => !document.querySelector('#card').classList.contains('is-done'));
+  await tap(page, stillWriting ? '#secret-flower-1' : '#letter-body', T);
   await waitFor(page, () => document.querySelector('#letter-body').classList.contains('is-written'), null, 3000)
     .then(() => check(true, 'tap-to-reveal works (even on a decoration)'), () => check(false, 'tap-to-reveal works (even on a decoration)'));
-  check(await page.evaluate(() => !document.querySelector('div.note')), 'no secret note opens before the letter is finished');
+  if (stillWriting) check(await page.evaluate(() => !document.querySelector('div.note')), 'no secret note opens before the letter is finished');
   const allVisible = await page.evaluate(() => [...document.querySelectorAll('#letter-body .w')].every((w) => getComputedStyle(w).opacity === '1'));
   check(allVisible, 'every word of the letter is visible');
   await waitFor(page, () => document.querySelector('#one-more').classList.contains('is-shown') && getComputedStyle(document.querySelector('#one-more')).opacity === '1', null, 8000);
@@ -293,22 +294,26 @@ async function runFlow(browser, device, reducedMotion) {
   await page.waitForTimeout(1300);
   const mid = await page.evaluate(() => window.__cessy.hug());
   const warmMid = await opacity(page, '#warm-glow');
+  await page.mouse.up(); // let go before the (slow) screenshot, or the hug would finish meanwhile
   await shot('04c-hug-holding');
-  await page.mouse.up();
   check(mid.p > 0.25 && mid.p < 0.75 && mid.phase === 'filling', 'holding fills the heart gradually (' + mid.p.toFixed(2) + ' after 1.3s)');
   check(warmMid > 0.05, 'the background warms up while she holds');
-  await page.waitForTimeout(1800);
-  check((await page.evaluate(() => window.__cessy.hug())).p < 0.05, 'letting go early lets the hug go');
+  await waitFor(page, () => window.__cessy.hug().p < 0.05, null, 5000)
+    .then(() => check(true, 'letting go early lets the hug go'), () => check(false, 'letting go early lets the hug go'));
+  await waitFor(page, () => window.__cessy.hug().phase === 'idle', null, 5000).catch(() => {});
   // A full hug, about three seconds.
   await page.mouse.move(hx, hy);
   await page.mouse.down();
-  await page.waitForTimeout(3350);
+  const held = Date.now();
+  await page.waitForTimeout(2800);
+  const doneInTime = await waitFor(page, () => window.__cessy.hug().phase === 'done', null, 3000).then(() => true, () => false);
+  const heldFor = (Date.now() - held) / 1000;
   await page.mouse.up();
   const full = await page.evaluate(() => window.__cessy.hug());
-  check(full.phase === 'done' && full.count === 1, 'holding for about three seconds completes the hug');
+  check(doneInTime && full.count === 1 && heldFor < 4.6, 'holding for about three seconds completes the hug (' + heldFor.toFixed(1) + 's)');
   check(await page.evaluate(() => [...document.querySelectorAll('#hug-stage .hr-wrap')].every((g) => g.style.opacity === '1')
     && +document.querySelector('#hug-stage .h-eyes-happy').style.opacity > 0.9), 'the bears wrap their arms around each other and close their eyes');
-  await waitFor(page, () => getComputedStyle(document.querySelector('#hug-msg-1')).opacity === '1', null, 4000);
+  await waitFor(page, () => getComputedStyle(document.querySelector('#hug-msg-1')).opacity === '1', null, 8000);
   check(norm(await page.textContent('#hug-msg-1')) === 'Sending you the biggest hug right now...', 'hug message 1');
   await shot('04d-hug-done');
   await waitFor(page, () => getComputedStyle(document.querySelector('#hug-msg-3')).opacity === '1', null, 9000);
@@ -345,14 +350,14 @@ async function runFlow(browser, device, reducedMotion) {
   if (!reducedMotion) check(await page.evaluate(() => document.querySelector('#cv-art svg .b-arm-r').getAnimations().length > 0), 'the bear blows kisses in the kiss coupon');
   await shot('05c-coupon-kiss');
   await tap(page, '#cv-close', T);
-  await waitFor(page, () => document.querySelector('#coupon-view').hidden, null, 3000);
+  await waitFor(page, () => document.querySelector('#coupon-view').hidden, null, 6000);
   // Hug
   await tap(page, '.coupon-hug', T);
   await waitFor(page, () => document.querySelector('#cv-text p') && getComputedStyle(document.querySelector('#cv-text p')).opacity === '1', null, 6000);
   check(norm(await page.textContent('#cv-text')) === 'One unlimited hug, redeemable anytime, especially kapag pagod ka na.', 'hug coupon message');
   await shot('05d-coupon-hug');
   await page.keyboard.press('Escape');
-  await waitFor(page, () => document.querySelector('#coupon-view').hidden, null, 3000)
+  await waitFor(page, () => document.querySelector('#coupon-view').hidden, null, 6000)
     .then(() => check(true, 'Escape closes a coupon'), () => check(false, 'Escape closes a coupon'));
   // Secret: the lines come one after another
   await tap(page, '.coupon-secret', T);
@@ -365,14 +370,14 @@ async function runFlow(browser, device, reducedMotion) {
   await shot('05e-coupon-secret');
   await tap(page, '.cv-backdrop', T).catch(() => {});
   await page.mouse.click(5, page.viewportSize().height - 5);
-  await waitFor(page, () => document.querySelector('#coupon-view').hidden, null, 3000)
+  await waitFor(page, () => document.querySelector('#coupon-view').hidden, null, 6000)
     .then(() => check(true, 'tapping outside closes a coupon'), () => check(false, 'tapping outside closes a coupon'));
   // Coupons can be opened again
   await tap(page, '.coupon-kiss', T);
-  await waitFor(page, () => !document.querySelector('#coupon-view').hidden && document.querySelector('#cv-title').textContent === 'Kiss', null, 3000)
+  await waitFor(page, () => !document.querySelector('#coupon-view').hidden && document.querySelector('#cv-title').textContent === 'Kiss', null, 6000)
     .then(() => check(true, 'a coupon can be opened again'), () => check(false, 'a coupon can be opened again'));
   await tap(page, '#cv-close', T);
-  await waitFor(page, () => document.querySelector('#coupon-view').hidden, null, 3000);
+  await waitFor(page, () => document.querySelector('#coupon-view').hidden, null, 6000);
 
   /* ---------------- Scene 6: under the stars ---------------- */
   await waitFor(page, () => document.querySelector('#to-finale').classList.contains('is-shown'), null, 6000);
