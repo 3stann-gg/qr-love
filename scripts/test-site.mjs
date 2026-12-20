@@ -1,6 +1,7 @@
 // End-to-end check of the whole experience in a real browser (Edge or Chrome),
 // at several phone sizes, with and without reduced motion.
 // Usage: npm test            (screenshots go to ./test-screenshots)
+//        BASE_URL=https://3stann-gg.github.io/qr-love/ npm test   (test the live site)
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -10,7 +11,8 @@ import { chromium } from 'playwright-core';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.resolve(process.argv[2] || path.join(root, 'test-screenshots'));
 const PORT = 8765;
-const BASE = `http://localhost:${PORT}/`;
+const BASE = process.env.BASE_URL || `http://localhost:${PORT}/`;
+const LIVE = !!process.env.BASE_URL;
 
 const EXPECTED_GREETING = 'Dear: cessy';
 const EXPECTED_BODY = "I will always be your biggest supporter and will be there for you anytime. You can lean on me every time you feel tired. I will always be your safe space when you feel like the world is against and weighs you down, I will always stay even if you feel like everyone is leaving you. whatever happens just remember that im always here and i will always be here, cause no matter how cruel the world is, you'll always have me, we'll always find a way to conquer the challenges that life throws.";
@@ -67,6 +69,8 @@ async function runFlow(browser, device, reducedMotion) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('requestfailed', (r) => errors.push('failed to load ' + r.url()));
+  page.on('response', (r) => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
   const shot = (name) => page.screenshot({ path: path.join(outDir, `${label}-${name}.png`) });
 
   await page.goto(BASE, { waitUntil: 'load' });
@@ -179,10 +183,11 @@ async function waitForServer() {
   throw new Error('Local server did not start');
 }
 
-const server = spawn(process.execPath, [path.join(root, 'scripts', 'serve.mjs'), String(PORT)], { stdio: 'ignore' });
+const server = LIVE ? { kill() {} } : spawn(process.execPath, [path.join(root, 'scripts', 'serve.mjs'), String(PORT)], { stdio: 'ignore' });
 try {
   await mkdir(outDir, { recursive: true });
-  await waitForServer();
+  if (!LIVE) await waitForServer();
+  console.log('Testing ' + BASE);
   const browser = await launch();
   const only = process.env.DEVICE;
   for (const d of devices) {
